@@ -40,8 +40,13 @@ class AddClosetPieceForm(FlaskForm):
     deaccessioned_notes = StringField("notes", validators=[Optional()])
 
     #media info
-    img_src = StringField("img src pathway", render_kw={"placeholder": "e.g. media/folder/image-name.jpg"}, validators=[Optional()])
-    alt_text = StringField("alt text (200 char max)", validators=[Optional()])
+    #front/back of objects or different configs? 
+    front_img_src = StringField("front img src pathway", render_kw={"placeholder": "e.g. media/folder/image-name.jpg"}, validators=[Optional()])
+    front_alt_text = StringField("alt text (200 char max)", validators=[Optional()])
+    back_img_src = StringField("back img src pathway", render_kw={"placeholder": "e.g. media/folder/image-name.jpg"}, validators=[Optional()])
+    back_alt_text = StringField("alt text (200 char max)", validators=[Optional()])
+    
+    #texture image for outfits
     texture_img_src = StringField("texture img src pathway", render_kw={"placeholder": "textured image"}, validators=[Optional()])
     texture_alt_text = StringField("alt text (200 char max)", validators=[Optional()])
 

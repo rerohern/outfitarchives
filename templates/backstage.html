@@ -69,14 +69,35 @@
             <h3>media info</h3>
 
             <div class="form-row">
-                {{ form.img_src.label(class="add-piece-label") }}
-                {{ form.img_src(class="add-piece-input") }}
+                {{ form.front_img_src.label(class="add-piece-label") }}
+                {{ form.front_img_src(class="add-piece-input") }}
+            </div>
+
+            <div class="form-row">
+                {{ form.front_alt_text.label(class="add-piece-label") }}
+                {{ form.front_alt_text(class="add-piece-input") }}
+            </div>
+
+            <div class="form-row">
+                {{ form.back_img_src.label(class="add-piece-label") }}
+                {{ form.back_img_src(class="add-piece-input") }}
             </div>
 
             <div class="form-row">
                 {{ form.alt_text.label(class="add-piece-label") }}
                 {{ form.alt_text(class="add-piece-input") }}
             </div>
+
+            <div class="form-row">
+                {{ form.texture_img_src.label(class="add-piece-label") }}
+                {{ form.texture_img_src(class="add-piece-input") }}
+            </div>
+
+            <div class="form-row">
+                {{ form.texture_alt_text.label(class="add-piece-label") }}
+                {{ form.texture_alt_text(class="add-piece-input") }}
+            </div>
+
 
             <div class="form-section">
                 <div class="form-submit-button">

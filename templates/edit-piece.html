@@ -5,18 +5,27 @@
     <h1>edit piece: {{ piece.name }}</h1>
     <div class="edit-piece-container">
         <div class="edit-piece-image edit-piece-container-object">
-            {% if piece.media %}
-                        <img 
-                            src="{{ url_for('static', filename=piece.piece_images[0].img_src) }}"
-                            alt="{{ piece.name }}"
-                        >
-                    {% else %}
-                        <div class="cpl-no-image">
-                            <p>no image a drawing to come here soon :p</p>
-                        </div>
-                    {% endif %}
-        </div>
+            {% if front_media %}
+                <img
+                    src="{{ url_for('static', filename=front_media.img_src) }}"
+                    alt="{{ front_media.alt_text or piece.name }}"
+                >
+            {% endif %}
 
+            {% if back_media %}
+                <img
+                    src="{{ url_for('static', filename=back_media.img_src) }}"
+                    alt="{{ back_media.alt_text or piece.name }}"
+                >
+            {% endif %}
+
+            {% if not front_media and not back_media %}
+                <div class="cpl-no-image">
+                    <p>no image a drawing to come here soon :p</p>
+                </div>
+            {% endif %}
+        </div>
+        
         <div class="edit-piece-container-object">
             <form method="POST" class="edit-piece-form">
                 {{ form.csrf_token }}
@@ -100,13 +109,23 @@
                     <h3>media info</h3>
         
                     <div class="form-row">
-                        {{ form.img_src.label(class="add-piece-label") }}
-                        {{ form.img_src(class="add-piece-input") }}
+                        {{ form.front_img_src.label(class="add-piece-label") }}
+                        {{ form.front_img_src(class="add-piece-input") }}
                     </div>
         
                     <div class="form-row">
-                        {{ form.alt_text.label(class="add-piece-label") }}
-                        {{ form.alt_text(class="add-piece-input") }}
+                        {{ form.front_alt_text.label(class="add-piece-label") }}
+                        {{ form.front_alt_text(class="add-piece-input") }}
+                    </div>
+
+                    <div class="form-row">
+                        {{ form.back_img_src.label(class="add-piece-label") }}
+                        {{ form.back_img_src(class="add-piece-input") }}
+                    </div>
+        
+                    <div class="form-row">
+                        {{ form.back_alt_text.label(class="add-piece-label") }}
+                        {{ form.back_alt_text(class="add-piece-input") }}
                     </div>
                 </div>
 

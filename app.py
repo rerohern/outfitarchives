@@ -144,6 +144,7 @@ def backstage():
             db.session.commit()
 
             #adding photos 
+            #rewrite this section!!! to include front / back and texture pied
             img_src = form.img_src.data
             alt_text = form.alt_text.data
 
@@ -151,6 +152,7 @@ def backstage():
                 img_src = img_src,
                 alt_text = alt_text,
                 media_type = "piece",
+                #view = "...." i think here, or above would be like another variable and use if... and then associate it ? 
                 closet_piece_id = new_piece.id
             )
 
@@ -204,14 +206,33 @@ def closet_pieces():
 
 @app.route('/edit-closet-piece/<string:code>', methods=["GET", "POST"])
 def edit_closet_piece(code):
-    piece = ClosetPiece.query.filter_by(code=code).first_or_404()
-    form = AddClosetPieceForm(obj=piece)  # pre-populate piece fields
-
     if not current_user.is_authenticated:
         return render_template("unauthorized-public.html")
 
-    # Prefill acquisition and media fields on GET
+    piece = ClosetPiece.query.filter_by(code=code).first_or_404()
+    form = AddClosetPieceForm(obj=piece)
+
+    # Retrieve existing media records by their attributes
+    def get_media(media_type, view=None):
+        return next(
+        (
+            m for m in piece.media
+            if m.media_type == media_type
+            and (
+                m.view == view
+                or (view == "front" and m.view is None)
+            )
+        ),
+        None
+        )
+
+    front_media = get_media("piece", "front")
+    back_media = get_media("piece", "back")
+    texture = get_media("texture")
+
+    # --- Prefill form on GET ---
     if request.method == "GET":
+
         # Acquisition
         if piece.acquisition:
             form.year_acquired.data = piece.acquisition.year_acquired
@@ -220,19 +241,23 @@ def edit_closet_piece(code):
             form.store_location.data = piece.acquisition.store_location
             form.from_who.data = piece.acquisition.from_who
 
-        # Media (piece images)
-        media = piece.piece_images[0] if piece.piece_images else None
-        if media:
-            form.img_src.data = media.img_src
-            form.alt_text.data = media.alt_text
+        # Front image
+        if front_media:
+            form.front_img_src.data = front_media.img_src
+            form.front_alt_text.data = front_media.alt_text
 
-        # Texture media
-        texture = piece.textures[0] if piece.textures else None
+        # Back image
+        if back_media:
+            form.back_img_src.data = back_media.img_src
+            form.back_alt_text.data = back_media.alt_text
+
+        # Texture image
         if texture:
             form.texture_img_src.data = texture.img_src
             form.texture_alt_text.data = texture.alt_text
 
     if form.validate_on_submit():
+
         # --- Update piece fields ---
         piece.name = form.name.data
         piece.category = form.category.data
@@ -255,31 +280,71 @@ def edit_closet_piece(code):
         acquisition.store_location = form.store_location.data
         acquisition.from_who = form.from_who.data
 
-        # --- Update or create media ---
-        media = piece.piece_images[0] if piece.piece_images else None
-        if not media:
-            media = Media(media_type="piece", closet_piece=piece)
-            db.session.add(media)
+        # --- Helper to update/create/delete media ---
+        def save_media(existing, media_type, img_src, alt_text, view=None):
 
-        media.img_src = form.img_src.data
-        media.alt_text = form.alt_text.data
+            img_src = (img_src or "").strip()
 
-         # --- Update or create texture media ---
-        texture = piece.textures[0] if piece.textures else None
-        if form.texture_img_src.data:
-            if not texture:
-                texture = Media(media_type="texture", closet_piece=piece)
-                db.session.add(texture)
-            texture.img_src = form.texture_img_src.data
-            texture.alt_text = form.texture_alt_text.data
-        
+            # If image path is empty, delete existing media
+            if not img_src:
+                if existing:
+                    db.session.delete(existing)
+                return
+
+            # Create new media if one doesn't exist
+            if not existing:
+                existing = Media(
+                    media_type=media_type,
+                    view=view,
+                    closet_piece=piece
+                )
+                db.session.add(existing)
+
+            # Update media fields
+            existing.view = view
+            existing.img_src = img_src
+            existing.alt_text = alt_text or None
+
+        # --- Front image ---
+        save_media(
+            front_media,
+            "piece",
+            form.front_img_src.data,
+            form.front_alt_text.data,
+            view="front"
+        )
+
+        # --- Back image ---
+        save_media(
+            back_media,
+            "piece",
+            form.back_img_src.data,
+            form.back_alt_text.data,
+            view="back"
+        )
+
+        # --- Texture image ---
+        save_media(
+            texture,
+            "texture",
+            form.texture_img_src.data,
+            form.texture_alt_text.data
+        )
 
         db.session.commit()
-        flash(f"{piece.name} updated successfully!", "success")
-        return redirect(url_for('closet_pieces'))
 
-    return render_template("edit-piece.html", form=form, piece=piece)
-   
+        flash(f"{piece.name} updated successfully!", "success")
+        return redirect(url_for("closet_pieces"))
+
+    return render_template(
+        "edit-piece.html",
+        form=form,
+        piece=piece,
+        front_media=front_media,
+        back_media=back_media,
+        texture=texture
+    )
+
 #____________________________________________________________________________________________________
 # LOOKBOOKS 
 #____________________________________________________________________________________________________

@@ -45,7 +45,8 @@ class Media(db.Model):
     #media types: piece, texture, outfit, outfit_alt, month_cover, month_gif
     media_type = db.Column(db.String(30), index=True, unique=False, nullable=True)
     
-    #view options: front, left, back, right
+    #view options: 
+    #outfit image views: front, left, back, right | pice image view: front, back
     view = db.Column(db.String(10), index=True, unique=False, nullable=True)
 
     #foreign keys
