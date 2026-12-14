@@ -232,8 +232,8 @@ def closet_pieces():
     else:
         return render_template("closet-pieces-public.html", closet=pieces,  body_class="closet-landing")
 
-@app.route('/view-closet-piece/<string:code>', methods=["GET", "POST"])
-def view_closet_piece_public(code):
+@app.route('/closet-pieces/<string:code>', methods=["GET"])
+def view_closet_piece(code):
     piece = ClosetPiece.query.filter_by(code=code).first_or_404()
 
     # Retrieve existing media records by their attributes
@@ -254,45 +254,21 @@ def view_closet_piece_public(code):
     back_media = get_media("piece", "back")
     texture = get_media("texture")
 
-    return render_template(
-        "view-piece-public.html",
-        piece=piece,
-        front_media=front_media,
-        back_media=back_media
+    if current_user.is_authenticated: 
+        return render_template(
+            "view-piece-admin.html",
+            piece=piece,
+            front_media=front_media,
+            back_media=back_media
     )
 
-
-@app.route('/view-closet-piece/<string:code>', methods=["GET", "POST"])
-def view_closet_piece_backstage(code):
-    if not current_user.is_authenticated:
-        return render_template("unauthorized-public.html")
-
-    piece = ClosetPiece.query.filter_by(code=code).first_or_404()
-
-    # Retrieve existing media records by their attributes
-    def get_media(media_type, view=None):
-        return next(
-        (
-            m for m in piece.media
-            if m.media_type == media_type
-            and (
-                m.view == view
-                or (view == "front" and m.view is None)
-            )
-        ),
-        None
+    else:
+        return render_template(
+            "view-piece-public.html",
+            piece=piece,
+            front_media=front_media,
+            back_media=back_media
         )
-
-    front_media = get_media("piece", "front")
-    back_media = get_media("piece", "back")
-    texture = get_media("texture")
-
-    return render_template(
-        "view-piece-admin.html",
-        piece=piece,
-        front_media=front_media,
-        back_media=back_media
-    )
 
 @app.route('/edit-closet-piece/<string:code>', methods=["GET", "POST"])
 def edit_closet_piece(code):
