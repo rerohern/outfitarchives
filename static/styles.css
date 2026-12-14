@@ -6,10 +6,13 @@ body, html {
     width: 100%;
     margin: 0;
     padding: 0;
+    font-family: "Pathway Extreme";
+    font-weight: 400;
 }
 
-h1 { 
+h1, h2 { 
     color: tan;
+    font-weight: normal;
 }
 
 .content-container{
@@ -435,6 +438,21 @@ body.closet-landing .content-container > .page-container {
     object-fit: contain;
     align-self: center;
 }
+
+/* view piece page ______________________________________________________________________________ */
+.view-piece-container{
+    height: auto;
+    width: 90vw;
+    display: grid;
+    grid-template-columns: 50% 50%;
+}
+
+.view-piece-image-container{
+    border: red 2px solid;
+    width: 100%;
+}
+
+
 
 /* log outfit page styling ______________________________________________________________________________ */
 .outfit-builder-container{

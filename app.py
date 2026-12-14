@@ -103,65 +103,86 @@ def logout():
 @app.route('/backstage', methods=["GET", "POST"])
 @app.route('/admin', methods=["GET", "POST"])
 def backstage():
-    if current_user.is_authenticated: 
+    if current_user.is_authenticated:
         form = AddClosetPieceForm()
 
-        #creating a piece on submit
+        # --- Create a new closet piece on submit ---
         if form.validate_on_submit():
-            name = form.name.data
-            category = form.category.data
-            brand = form.brand.data
-            year_made = form.year_made.data
 
-            #acquisition form info
-            year_acquired = form.year_acquired.data
-            credit_type = form.credit_type.data
-            store_name = form.store_name.data
-            store_location = form.store_location.data
-            from_who = form.from_who.data
-
+            # Create acquisition
             acquisition = Acquisition(
-                year_acquired=year_acquired,
-                credit_type=credit_type,
-                store_name=store_name,
-                store_location=store_location,
-                from_who=from_who
-            )   
+                year_acquired=form.year_acquired.data or None,
+                credit_type=form.credit_type.data,
+                store_name=form.store_name.data,
+                store_location=form.store_location.data,
+                from_who=form.from_who.data
+            )
 
             db.session.add(acquisition)
-            db.session.commit()
+            db.session.flush()
 
-            #generate piece code
+            # Create closet piece
             new_piece = ClosetPiece(
-                name=name, 
-                category=category, 
-                brand=brand, 
-                year_made=year_made,
+                name=form.name.data,
+                category=form.category.data,
+                brand=form.brand.data,
+                year_made=form.year_made.data or None,
                 acquisition_id=acquisition.id
             )
 
             db.session.add(new_piece)
-            db.session.commit()
+            db.session.flush()
 
-            #adding photos 
-            #rewrite this section!!! to include front / back and texture pied
-            img_src = form.img_src.data
-            alt_text = form.alt_text.data
+            # --- Helper to create media ---
+            def add_media(media_type, img_src, alt_text, view=None):
 
-            media = Media(
-                img_src = img_src,
-                alt_text = alt_text,
-                media_type = "piece",
-                #view = "...." i think here, or above would be like another variable and use if... and then associate it ? 
-                closet_piece_id = new_piece.id
+                img_src = (img_src or "").strip()
+
+                # Skip empty image fields
+                if not img_src:
+                    return
+
+                media = Media(
+                    img_src=img_src,
+                    alt_text=alt_text or None,
+                    media_type=media_type,
+                    view=view,
+                    closet_piece_id=new_piece.id
+                )
+
+                db.session.add(media)
+
+            # Front image
+            add_media(
+                media_type="piece",
+                img_src=form.front_img_src.data,
+                alt_text=form.front_alt_text.data,
+                view="front"
             )
 
-            db.session.add(media)
+            # Back image
+            add_media(
+                media_type="piece",
+                img_src=form.back_img_src.data,
+                alt_text=form.back_alt_text.data,
+                view="back"
+            )
+
+            # Texture image
+            add_media(
+                media_type="texture",
+                img_src=form.texture_img_src.data,
+                alt_text=form.texture_alt_text.data
+            )
+
+            # Commit all changes
             db.session.commit()
 
             flash(f"new closet piece added: {new_piece.name}!")
 
-        #if something doesn't work
+            return redirect(url_for("backstage"))
+
+        # --- Validation errors ---
         elif request.method == "POST":
             for field, errors in form.errors.items():
                 for error in errors:
@@ -170,26 +191,33 @@ def backstage():
                         "danger"
                     )
 
-        return render_template("backstage.html", current_user=current_user, form=form)
+        return render_template(
+            "backstage.html",
+            current_user=current_user,
+            form=form
+        )
 
     else:
         form = LogInForm()
 
         if form.validate_on_submit():
-            user = User.query.filter_by(username='rero').first()
+            user = User.query.filter_by(username="rero").first()
             password = form.password.data
 
-            #validate password data
-            if not check_password_hash(user.password_hash, password):
+            # Validate password
+            if not user or not check_password_hash(
+                user.password_hash, password
+            ):
                 flash("oops, incorrect password!")
                 return render_template("login.html", form=form)
 
-            #log user in
+            # Log user in
             login_user(user, remember=form.remember_me.data)
             flash("accessed! redirecting to home page")
             return redirect(url_for("index"))
 
         return render_template("login.html", form=form)
+
 #____________________________________________________________________________________________________
 # CLOSET PIECES PAGE
 #____________________________________________________________________________________________________
@@ -203,6 +231,68 @@ def closet_pieces():
         return render_template("closet-pieces-admin.html", closet=pieces,  body_class="closet-landing")
     else:
         return render_template("closet-pieces-public.html", closet=pieces,  body_class="closet-landing")
+
+@app.route('/view-closet-piece/<string:code>', methods=["GET", "POST"])
+def view_closet_piece_public(code):
+    piece = ClosetPiece.query.filter_by(code=code).first_or_404()
+
+    # Retrieve existing media records by their attributes
+    def get_media(media_type, view=None):
+        return next(
+        (
+            m for m in piece.media
+            if m.media_type == media_type
+            and (
+                m.view == view
+                or (view == "front" and m.view is None)
+            )
+        ),
+        None
+        )
+
+    front_media = get_media("piece", "front")
+    back_media = get_media("piece", "back")
+    texture = get_media("texture")
+
+    return render_template(
+        "view-piece-public.html",
+        piece=piece,
+        front_media=front_media,
+        back_media=back_media
+    )
+
+
+@app.route('/view-closet-piece/<string:code>', methods=["GET", "POST"])
+def view_closet_piece_backstage(code):
+    if not current_user.is_authenticated:
+        return render_template("unauthorized-public.html")
+
+    piece = ClosetPiece.query.filter_by(code=code).first_or_404()
+
+    # Retrieve existing media records by their attributes
+    def get_media(media_type, view=None):
+        return next(
+        (
+            m for m in piece.media
+            if m.media_type == media_type
+            and (
+                m.view == view
+                or (view == "front" and m.view is None)
+            )
+        ),
+        None
+        )
+
+    front_media = get_media("piece", "front")
+    back_media = get_media("piece", "back")
+    texture = get_media("texture")
+
+    return render_template(
+        "view-piece-admin.html",
+        piece=piece,
+        front_media=front_media,
+        back_media=back_media
+    )
 
 @app.route('/edit-closet-piece/<string:code>', methods=["GET", "POST"])
 def edit_closet_piece(code):
@@ -351,7 +441,7 @@ def edit_closet_piece(code):
 @app.route('/lookbook', methods=["GET", "POST"])
 def lookbook():
     if current_user.is_authenticated: 
-        return render_template("lookboo-admin.html")
+        return render_template("lookbook-admin.html")
 
     else:
         return render_template("lookbook.html")

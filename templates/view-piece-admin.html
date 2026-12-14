@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-container">
+    <h1>{{ piece.name }}</h1>
+    <div>
+        <a class="edit-button" href="{{ url_for('edit_closet_piece', code = piece.code) }}">update piece</a>
+        <p>test?</p>
+    </div>
+    <div class="view-piece-container">
+        <div class="view-piece-image-container">
+            {% if front_media %}
+                <img
+                    src="{{ url_for('static', filename=front_media.img_src) }}"
+                    alt="{{ front_media.alt_text or piece.name }}"
+                >
+            {% endif %}
+
+            {% if back_media %}
+                <img
+                    src="{{ url_for('static', filename=back_media.img_src) }}"
+                    alt="{{ back_media.alt_text or piece.name }}"
+                >
+            {% endif %}
+
+            {% if not front_media and not back_media %}
+                <div class="cpl-no-image">
+                    <p>no image a drawing to come here soon :p</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="view-piece-image-container">
+            <div class="view-piece-object-information">
+                <section class="view-piece-object-info-sect">
+                    <h2>core info</h2>
+                    <p class="tag">{{ piece.category }}</p>
+                    <p>{{ piece.brand }}</p>
+                    <p>{{ piece.year_made }}</p>
+                </section>
+                <section class="view-piece-object-info-sect">
+                    <h2>acquisition info</h2>
+                    <p class="tag">{{ piece.credit_type }}</p>
+                    {% if piece.credit_type in ["gift", "loan"] %}
+                        <p>{{ piece.from_who }}</p>
+                    {% endif %}
+                    <p>{{ piece.year_made }}</p>
+                </section>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

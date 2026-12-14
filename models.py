@@ -155,6 +155,7 @@ class Outfit(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(100), index=True, unique=True)
     is_special = db.Column(db.Boolean, default=False, nullable=False)
+    is_starred = db.Column(db.Boolean, default=False, nullable=False)
     date_worn = db.Column(db.Date, index=True, unique=False)
     notes = db.Column(db.String(240), nullable=True)
     tags = db.Column(db.String(50), index=True, unique=False, nullable=True)
