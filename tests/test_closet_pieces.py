@@ -327,17 +327,77 @@ class TestViewPieceAdminTemplate(BaseTestCase):
         self.assertIn("deaccessioned", html)
         self.assertIn("donated back", html)
 
-    @unittest.expectedFailure
     def test_thrifted_piece_says_thrifted(self):
         # template compares piece.credit_type, which doesn't exist; it should be acq.credit_type
         piece = make_piece("vest", "tops", credit_type="thrift", store_name="goodwill")
         self.assertIn("thrifted at", self.get_admin_page(piece))
 
-    @unittest.expectedFailure
     def test_gift_says_gift(self):
         piece = make_piece("scarf", "accessories", credit_type="gift", from_who="mom")
         html = self.get_admin_page(piece)
         self.assertIn("a gift from", html)
+
+    # ---- what details are shown ----
+    def test_shows_category_credit_type_and_year_made(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        piece.year_made = "1998"
+        db.session.commit()
+
+        html = self.get_admin_page(piece)
+
+        self.assertIn(">tops<", html)      # category pill
+        self.assertIn(">thrift<", html)    # acquisition type pill
+        self.assertIn("1998", html)
+
+    @unittest.expectedFailure
+    def test_missing_brand_and_year_do_not_print_none(self):
+        # same as the public page: null brand / year_made render as "None"
+        piece = make_piece("bare", "tops", credit_type="thrift")
+        self.assertNotIn("<p>None</p>", self.get_admin_page(piece))
+
+    # ---- images + default image handling ----
+    def test_front_image_uses_static_path_and_its_alt_text(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        make_media(piece, "media/front.jpg", alt_text="blue linen shirt")
+
+        html = self.get_admin_page(piece)
+
+        self.assertIn('src="/static/media/front.jpg"', html)
+        self.assertIn('alt="blue linen shirt"', html)
+
+    def test_alt_text_falls_back_to_piece_name(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        make_media(piece, "media/front.jpg", alt_text=None)
+
+        self.assertIn('alt="linen shirt"', self.get_admin_page(piece))
+
+    def test_front_and_back_images_are_both_shown(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        make_media(piece, "media/front.jpg", view="front")
+        make_media(piece, "media/back.jpg", view="back")
+
+        html = self.get_admin_page(piece)
+
+        self.assertIn("/static/media/front.jpg", html)
+        self.assertIn("/static/media/back.jpg", html)
+
+    def test_no_images_shows_placeholder(self):
+        piece = make_piece("bare", "tops", credit_type="thrift")
+        self.assertIn("no image", self.get_admin_page(piece))
+
+    def test_placeholder_is_hidden_when_there_is_an_image(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        make_media(piece, "media/front.jpg")
+        self.assertNotIn("no image", self.get_admin_page(piece))
+
+    def test_texture_alone_does_not_count_as_an_image(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        make_media(piece, "media/tex.jpg", media_type="texture", view=None)
+
+        html = self.get_admin_page(piece)
+
+        self.assertIn("no image", html)
+        self.assertNotIn("/static/media/tex.jpg", html)
 
     def test_loan_says_borrowed(self):
         piece = make_piece("blazer", "tops", credit_type="loan", from_who="omari")
@@ -394,6 +454,14 @@ class TestBackstage(BaseTestCase):
         self.assertEqual(acq.store_name, "buffalo exchange")
         self.assertEqual(acq.store_location, "brooklyn")
         self.assertEqual(acq.year_acquired, 2021)
+
+    def test_gift_records_who_it_came_from(self):
+        self.login_as_admin()
+        self.client.post("/backstage", data=piece_form_data(
+            credit_type="gift", from_who="mom", store_name="", store_location="", year_acquired=""))
+
+        acq = ClosetPiece.query.one().acquisition
+        self.assertEqual((acq.credit_type, acq.from_who), ("gift", "mom"))
 
     def test_flashes_confirmation(self):
         self.login_as_admin()
@@ -662,6 +730,263 @@ class TestClosetPiecesApi(BaseTestCase):
         piece = make_piece("no acquisition", "tops")
         make_media(piece, "media/x.jpg")
         self.assertEqual(self.client.get("/api/closet-pieces").status_code, 200)
+
+
+# ======================================================================================
+# TEMPLATES: closet listing (public + admin) -- real closet-pieces-*.html
+# ======================================================================================
+class TestClosetListingPage(BaseTestCase):
+    def get_listing(self, admin=False):
+        if admin:
+            self.login_as_admin()
+        response = self.client.get("/closet-pieces")
+        self.assertEqual(response.status_code, 200)
+        return response.get_data(as_text=True)
+
+    # ---- the data-* attributes main.js filters on ----
+    def test_card_has_lowercased_data_attributes_for_js_filtering(self):
+        piece = make_piece("Linen Shirt", "Tops", credit_type="Thrift")
+        piece.brand = "Everlane"
+        db.session.commit()
+
+        html = self.get_listing()
+
+        self.assertIn('data-name="linen shirt"', html)
+        self.assertIn('data-category="tops"', html)
+        self.assertIn('data-brand="everlane"', html)
+        self.assertIn('data-credit-type="thrift"', html)
+        self.assertIn('data-deaccessioned="false"', html)
+
+    def test_missing_brand_and_acquisition_give_empty_data_attributes(self):
+        make_piece("bare", "tops")
+        html = self.get_listing()
+
+        self.assertIn('data-brand=""', html)
+        self.assertIn('data-credit-type=""', html)
+
+    def test_every_form_category_has_a_filter_button(self):
+        # the sidebar buttons and the add/edit form must agree on category names
+        html = self.get_listing()
+        with app.test_request_context():
+            categories = [value for value, _ in AddClosetPieceForm().category.choices]
+
+        for category in categories:
+            self.assertIn(f'data-category="{category}"', html)
+        self.assertIn('data-category="all"', html)
+
+    def test_search_input_exists_with_the_id_main_js_expects(self):
+        self.assertIn('id="closet-search-input"', self.get_listing())
+
+    # ---- card text ----
+    def test_card_byline_variants(self):
+        both = make_piece("a", "tops"); both.brand, both.year_made = "everlane", "2019"
+        brand_only = make_piece("b", "tops"); brand_only.brand = "uniqlo"
+        neither = make_piece("c", "tops")
+        db.session.commit()
+
+        html = self.get_listing()
+
+        self.assertIn("by everlane, 2019", html)
+        self.assertIn("by uniqlo", html)
+        self.assertIn("by unknown designer", html)
+
+    def test_deaccessioned_card_is_labelled_and_flagged(self):
+        piece = make_piece("old jeans", "bottoms")
+        piece.deaccessioned = True
+        db.session.commit()
+
+        html = self.get_listing()
+
+        self.assertIn("old jeans (deaccessioned)", html)
+        self.assertIn('data-deaccessioned="true"', html)
+
+    # ---- card image ----
+    def test_card_shows_first_piece_image_with_piece_name_as_alt(self):
+        piece = make_piece("linen shirt", "tops")
+        make_media(piece, "media/front.jpg", alt_text="some other alt")
+
+        html = self.get_listing()
+
+        self.assertIn('src="/static/media/front.jpg"', html)
+        self.assertIn('alt="linen shirt"', html)
+
+    def test_card_without_media_shows_placeholder(self):
+        make_piece("bare", "tops")
+        self.assertIn("no image", self.get_listing())
+
+    @unittest.expectedFailure
+    def test_piece_with_only_a_texture_does_not_break_the_page(self):
+        # template checks `piece.media` (truthy because of the texture) and then reads
+        # piece.piece_images[0], which doesn't exist -> the whole closet page errors
+        piece = make_piece("texture only", "tops")
+        make_media(piece, "media/tex.jpg", media_type="texture", view=None)
+        self.get_listing()
+
+    # ---- links ----
+    def test_admin_cards_link_to_view_and_edit(self):
+        piece = make_piece("linen shirt", "tops")
+        html = self.get_listing(admin=True)
+
+        self.assertIn(f'href="/closet-pieces/{piece.code}"', html)
+        self.assertIn(f'href="/edit-closet-piece/{piece.code}"', html)
+
+    def test_public_cards_have_no_edit_link(self):
+        piece = make_piece("linen shirt", "tops")
+        self.assertNotIn(f"/edit-closet-piece/{piece.code}", self.get_listing())
+
+    def test_public_card_view_button_links_to_the_piece(self):
+        piece = make_piece("linen shirt", "tops")
+        self.assertIn(f'href="/closet-pieces/{piece.code}"', self.get_listing())
+
+    @unittest.expectedFailure
+    def test_admin_add_new_piece_button_goes_to_backstage(self):
+        # the button's href is url_for('index'), not the backstage add form
+        html = self.get_listing(admin=True)
+        self.assertRegex(html, r'id="closet-page-add-piece-button"\s+href="/(backstage|admin)"')
+
+
+# ======================================================================================
+# TEMPLATES: public view page -- real view-piece-public.html
+# ======================================================================================
+class TestViewPiecePublicPage(BaseTestCase):
+    def get_public_page(self, piece):
+        response = self.client.get(f"/closet-pieces/{piece.code}")
+        self.assertEqual(response.status_code, 200)
+        return response.get_data(as_text=True)
+
+    def test_shows_name_category_brand_and_year_made(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        piece.brand, piece.year_made = "everlane", "1998"
+        db.session.commit()
+
+        html = self.get_public_page(piece)
+
+        self.assertIn("linen shirt", html)
+        self.assertIn(">tops<", html)
+        self.assertIn("everlane", html)
+        self.assertIn("1998", html)
+
+    def test_does_not_show_admin_controls(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        self.assertNotIn("update piece", self.get_public_page(piece))
+
+    def test_front_and_back_images_and_alt_fallback(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        make_media(piece, "media/front.jpg", view="front", alt_text="blue shirt")
+        make_media(piece, "media/back.jpg", view="back", alt_text=None)
+
+        html = self.get_public_page(piece)
+
+        self.assertIn('src="/static/media/front.jpg"', html)
+        self.assertIn('alt="blue shirt"', html)
+        self.assertIn('src="/static/media/back.jpg"', html)
+        self.assertIn('alt="linen shirt"', html)
+
+    def test_no_images_shows_placeholder(self):
+        piece = make_piece("bare", "tops", credit_type="thrift")
+        self.assertIn("no image", self.get_public_page(piece))
+
+    @unittest.expectedFailure
+    def test_missing_brand_and_year_do_not_print_none(self):
+        # {{ piece.brand }} renders the string "None" when the value is null
+        piece = make_piece("bare", "tops", credit_type="thrift")
+        self.assertNotIn("<p>None</p>", self.get_public_page(piece))
+
+    # ---- acquisition info ----
+    def test_shows_acquisition_type(self):
+        piece = make_piece("coat", "tops", credit_type="purchase", store_name="uniqlo")
+        self.assertIn(">purchase<", self.get_public_page(piece))
+
+    def test_shows_store_name_and_location_for_purchases(self):
+        piece = make_piece("coat", "tops", credit_type="purchase",
+                           store_name="uniqlo", store_location="soho")
+        self.assertIn("uniqlo in soho", self.get_public_page(piece))
+
+    def test_shows_store_for_thrifted_pieces(self):
+        piece = make_piece("vest", "tops", credit_type="thrift", store_name="goodwill")
+        self.assertIn("goodwill", self.get_public_page(piece))
+
+    def test_shows_year_acquired(self):
+        piece = make_piece("coat", "tops", credit_type="purchase", year_acquired=2022)
+        self.assertIn("acquired in 2022", self.get_public_page(piece))
+
+    def test_piece_without_acquisition_shows_no_acquisition_details(self):
+        piece = make_piece("bare", "tops")
+        html = self.get_public_page(piece)
+
+        self.assertNotIn("acquired in", html)
+        self.assertNotIn('<p class="tag"></p>', html)
+
+    def test_missing_year_acquired_hides_the_line(self):
+        piece = make_piece("coat", "tops", credit_type="purchase", store_name="uniqlo")
+        self.assertNotIn("acquired in", self.get_public_page(piece))
+
+    def test_gift_shows_who_it_came_from(self):
+        piece = make_piece("scarf", "accessories", credit_type="gift", from_who="mom")
+        html = self.get_public_page(piece)
+
+        self.assertIn(">gift<", html)
+        self.assertIn("a gift from mom", html)
+
+    def test_loan_shows_who_it_was_borrowed_from(self):
+        piece = make_piece("blazer", "tops", credit_type="loan", from_who="omari")
+        self.assertIn("borrowed from omari", self.get_public_page(piece))
+
+    def test_purchase_does_not_show_a_gift_or_loan_line(self):
+        piece = make_piece("coat", "tops", credit_type="purchase", store_name="uniqlo")
+        html = self.get_public_page(piece)
+
+        self.assertNotIn("a gift from", html)
+        self.assertNotIn("borrowed from", html)
+
+    # ---- deaccession ----
+    def test_deaccessioned_piece_shows_label_and_notes(self):
+        piece = make_piece("old jeans", "bottoms", credit_type="thrift")
+        piece.deaccessioned = True
+        piece.deaccessioned_notes = "donated back"
+        db.session.commit()
+
+        html = self.get_public_page(piece)
+
+        self.assertIn("<strong>deaccessioned</strong>", html)
+        self.assertIn("donated back", html)
+
+    def test_deaccessioned_without_notes_shows_label_only(self):
+        piece = make_piece("old jeans", "bottoms", credit_type="thrift")
+        piece.deaccessioned = True
+        db.session.commit()
+
+        self.assertIn("<strong>deaccessioned</strong>", self.get_public_page(piece))
+
+    def test_deaccessioned_piece_with_no_acquisition_still_shows_label(self):
+        piece = make_piece("old jeans", "bottoms")
+        piece.deaccessioned = True
+        db.session.commit()
+
+        self.assertIn("<strong>deaccessioned</strong>", self.get_public_page(piece))
+
+    def test_active_piece_does_not_show_deaccession_label(self):
+        piece = make_piece("linen shirt", "tops", credit_type="thrift")
+        piece.deaccessioned_notes = "leftover note"  # notes alone must not show
+        db.session.commit()
+
+        html = self.get_public_page(piece)
+
+        self.assertNotIn("deaccessioned", html)
+        self.assertNotIn("leftover note", html)
+
+
+# ======================================================================================
+# TEMPLATES: landing page
+# ======================================================================================
+class TestLandingPage(BaseTestCase):
+    def test_logged_out_home_renders_with_login_link(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('href="/login"', response.get_data(as_text=True))
+
+    def test_home_alias_route_works(self):
+        self.assertEqual(self.client.get("/home").status_code, 200)
 
 
 if __name__ == "__main__":

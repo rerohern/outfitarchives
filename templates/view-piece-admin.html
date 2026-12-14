@@ -19,33 +19,34 @@
             </section>
             <section class="view-piece-object-info-sect">
                 <h2>acquisition info</h2>
-                {% if acq %}
-                    <!-- if thrift or purchase -->
-                    {% if acq.credit_type in ["thrift", "purchase"] %}
-                       <p>{{ "thrifted" if piece.credit_type == "thrifted" else "purchased" }} at 
-                        {% if acq.store_name and acq.store_location %}
-                           {{ acq.store_name }}, {{ acq.store_location }}
-                        {% elif acq.store_name %}
-                            {{ acq.store_name }}
-                        {% elif acq.store_location %}
-                            {{ acq.store_location }}
+                    {% if acq %}
+                        <p class="tag">{{ acq.credit_type }}</p>
+                        {% if acq.credit_type in ["thrift", "purchase"] %}
+                            {% set verb = "thrifted" if acq.credit_type == "thrift" else "purchased" %}
+                            {% if acq.store_name and acq.store_location %}
+                                <p>{{ verb }} at {{ acq.store_name }} in {{ acq.store_location }}</p>
+                            {% elif acq.store_name %}
+                                <p>{{ verb }} at {{ acq.store_name }}</p>
+                            {% elif acq.store_location %}
+                                <p>{{ verb }} at {{ acq.store_location }}</p>
+                            {% endif %}
                         {% endif %}
-                        {{ piece.store_location }}
-                        in {{ acq.year_acquired }}</p>
+                        <!-- if gift or loan -->
+                        {% if acq.credit_type in ["gift", "loan"] %}
+                            <p>{{ "a gift from " if acq.credit_type == "gift" else "borrowed from " }}{{ acq.from_who }}</p>
+                        {% endif %}
+                        {% if acq.year_acquired %}
+                            <p>acquired in {{ acq.year_acquired }}</p>
+                        {% endif %}
                     {% endif %}
-                    <!-- if gift or loan -->
-                    {% if acq.credit_type in ["gift", "loan"] %}
-                        <p>{{ "a gift from " if piece.credit_type == "gift" else "borrowed from " }}{{ acq.from_who }}</p>
-                    {% endif %}
-                {% endif %}
 
-                <!--deaccession -->
-                {% if piece.deaccessioned %}
-                    <p><strong>deaccessioned</strong></p>
-                    {% if piece.deaccessioned_notes %}
-                        <p>{{ piece.deaccessioned_notes }}</p>
+                    <!--deaccession -->
+                    {% if piece.deaccessioned %}
+                        <p><strong>deaccessioned</strong></p>
+                        {% if piece.deaccessioned_notes %}
+                            <p>{{ piece.deaccessioned_notes }}</p>
+                        {% endif %}
                     {% endif %}
-                {% endif %}
             </section>
         </div>
         <div class="view-piece-grid-item view-piece-image-container">

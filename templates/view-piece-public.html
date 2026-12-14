@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% block content %}
 
+{% set acq = piece.acquisition %}
+
 <div class="page-container">
     <h1>{{ piece.name }}</h1>
     <div class="view-piece-container">
@@ -36,17 +38,34 @@
                 </section>
                 <section class="view-piece-object-info-sect">
                     <h2>acquisition info</h2>
-                    <p class="tag">{{ piece.credit_type }}</p>
-                    {% if piece.credit_type in ["thrifted", "purchase"] %}
-                        {% if piece.store_name and piece.store_location %}
-                            <p>{{ piece.store_name }} in {{ piece.store_location }}</p>
-                        {% elif piece.store_name %}
-                            <p>{{ piece.store_name }}</p>
-                        {% elif piece.store_location %}
-                            <p>{{ piece.store_location }}</p>
+                    {% if acq %}
+                        <p class="tag">{{ acq.credit_type }}</p>
+                        {% if acq.credit_type in ["thrift", "purchase"] %}
+                            {% set verb = "thrifted" if acq.credit_type == "thrift" else "purchased" %}
+                            {% if acq.store_name and acq.store_location %}
+                                <p>{{ verb }} at {{ acq.store_name }} in {{ acq.store_location }}</p>
+                            {% elif acq.store_name %}
+                                <p>{{ verb }} at {{ acq.store_name }}</p>
+                            {% elif acq.store_location %}
+                                <p>{{ verb }} at {{ acq.store_location }}</p>
+                            {% endif %}
+                        {% endif %}
+                        <!-- if gift or loan -->
+                        {% if acq.credit_type in ["gift", "loan"] %}
+                            <p>{{ "a gift from " if acq.credit_type == "gift" else "borrowed from " }}{{ acq.from_who }}</p>
+                        {% endif %}
+                        {% if acq.year_acquired %}
+                            <p>acquired in {{ acq.year_acquired }}</p>
                         {% endif %}
                     {% endif %}
-                    <p>acquired in {{ piece.year_acquired }}</p>
+
+                    <!--deaccession -->
+                    {% if piece.deaccessioned %}
+                        <p><strong>deaccessioned</strong></p>
+                        {% if piece.deaccessioned_notes %}
+                            <p>{{ piece.deaccessioned_notes }}</p>
+                        {% endif %}
+                    {% endif %}
                 </section>
             </div>
         </div>
