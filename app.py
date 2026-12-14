@@ -219,10 +219,9 @@ def backstage():
         return render_template("login.html", form=form)
 
 #____________________________________________________________________________________________________
-# CLOSET PIECES PAGE
+# CLOSET PIECES
 #____________________________________________________________________________________________________
 
-# view route for closet pieces _______________________________________________________________________
 @app.route('/closet-pieces', methods=["GET"])
 def closet_pieces():
     pieces = ClosetPiece.query.all()
@@ -400,7 +399,7 @@ def edit_closet_piece(code):
         db.session.commit()
 
         flash(f"{piece.name} updated successfully!", "success")
-        return redirect(url_for("closet_pieces"))
+        return redirect(url_for("view_closet_piece", code = piece.code))
 
     return render_template(
         "edit-piece.html",

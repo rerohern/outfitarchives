@@ -37,10 +37,16 @@
                 <section class="view-piece-object-info-sect">
                     <h2>acquisition info</h2>
                     <p class="tag">{{ piece.credit_type }}</p>
-                    {% if piece.credit_type in ["gift", "loan"] %}
-                        <p>{{ piece.from_who }}</p>
+                    {% if piece.credit_type in ["thrifted", "purchase"] %}
+                        {% if piece.store_name and piece.store_location %}
+                            <p>{{ piece.store_name }} in {{ piece.store_location }}</p>
+                        {% elif piece.store_name %}
+                            <p>{{ piece.store_name }}</p>
+                        {% elif piece.store_location %}
+                            <p>{{ piece.store_location }}</p>
+                        {% endif %}
                     {% endif %}
-                    <p>{{ piece.year_made }}</p>
+                    <p>acquired in {{ piece.year_acquired }}</p>
                 </section>
             </div>
         </div>

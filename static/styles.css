@@ -440,19 +440,46 @@ body.closet-landing .content-container > .page-container {
 }
 
 /* view piece page ______________________________________________________________________________ */
+.view-piece-pill-box{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    height: 5vh;
+    gap: 1vw;
+}
+
 .view-piece-container{
     height: auto;
     width: 90vw;
     display: grid;
     grid-template-columns: 50% 50%;
+    position: absolute;
+    padding-top: 10vw;
 }
 
-.view-piece-image-container{
-    border: red 2px solid;
+.view-piece-grid-item{
+    position: relative;
+    border: purple 2px dashed;
+    height: 100%;
     width: 100%;
 }
 
+.view-piece-image{
+    height: 100%;
+    width: auto;
+    position: relative;
+}
 
+.view-piece-image-container img{
+    object-fit: cover;
+    height: auto;
+    width: auto;
+}
+
+.view-piece-image-container{
+    height: 90vh;
+    width: auto;
+}
 
 /* log outfit page styling ______________________________________________________________________________ */
 .outfit-builder-container{
