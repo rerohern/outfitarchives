@@ -2,6 +2,7 @@ import unittest
 from extensions import db, csrf, login_manager
 from app import app
 from models import User, ClosetPiece, Media, Outfit, OutfitPieces, Acquisition
+from helpers import BaseTestCase
 
 # -------------------- U S E R  M E T H O D S --------------------------------------------------------------------
 class TestUserMethods(unittest.TestCase):
@@ -14,22 +15,6 @@ class TestUserMethods(unittest.TestCase):
     
     def test_user_password_hashing_wrong_password(self):
         self.assertFalse(self.user.check_password("wrongpassword"))
-
-# -------------------- B A S E       D A T A B A S E  ---------------------------------------------------------------------
-class BaseTestCase(unittest.TestCase):
-    def setUp(self):
-        #setUp and tearDown are unique to each test, so you can fuck up database in test B without impacting test A        
-        app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
-        app.config['TESTING'] = True
-
-        self.app_context = app.app_context()
-        self.app_context.push()
-        db.create_all()
-
-    def tearDown(self):
-        db.session.remove()
-        db.drop_all()
-        self.app_context.pop()
 
 # -------------------- C L O S E T   P I E C E S -------------------------------------------------------------------
 class TestClosetPieceHelpers(BaseTestCase):
@@ -154,9 +139,6 @@ class TestClosetPieceModel(BaseTestCase):
     
     # def test_add_media_to_piece(self):
 
-    def test_add_acquisition(self):
-        
-        # - adding acquisition to piece
 
     # test for updating closet piece: 
 

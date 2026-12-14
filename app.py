@@ -10,7 +10,7 @@ import calendar
 
 app = Flask(__name__, instance_relative_config=True)
 app.config['SECRET_KEY'] = 'archiveround2'
-app.config["SQLALCHEMY_DATABASE_URI"] = (
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL") or (
     "sqlite:///" + os.path.join(app.instance_path, "outfitarchive.db")
 )
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
