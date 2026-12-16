@@ -39,4 +39,7 @@
 
     <p>note for reina: add old homepage template here from past project! include link here for backstage:</p>
     <a href="{{ url_for('backstage') }}">admin page</a>
+    {% if not current_user.is_authenticated %}
+        <a href="{{url_for('login')}}">log in</a>
+    {% endif %}
 {% endblock %}

@@ -38,11 +38,7 @@ def load_user(user_id):
 @app.route('/', methods=["GET", "POST"])
 @app.route('/home', methods=["GET", "POST"])
 def index():
-    if current_user.is_authenticated: 
-        return render_template("landing-admin.html", current_user=current_user)
-
-    else:
-        return render_template("landing-public.html")
+    return render_template("landing.html", current_user=current_user)
 
 #____________________________________________________________________________________________________
 # SETUP PAGE + USER MANAGEMENT | password: fashiontech
@@ -404,11 +400,7 @@ def edit_closet_piece(code):
 #____________________________________________________________________________________________________
 @app.route('/lookbook', methods=["GET", "POST"])
 def lookbook():
-    if current_user.is_authenticated: 
-        return render_template("lookbook-admin.html")
-
-    else:
-        return render_template("lookbook.html")
+    return render_template("lookbook.html")
 
 @app.route('/lookbook/<int:year>', methods=["GET"])
 def display_year(year):

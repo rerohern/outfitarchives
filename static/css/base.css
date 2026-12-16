@@ -1,0 +1,27 @@
+/* global stylings ______________________________________________________________________________ */
+@import url('https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,200;1,200&display=swap');
+:root {
+  --bg:      #fffaf7;   /* warm cream */
+  --ink:     #3b2f33;   /* soft dark brown-plum */
+  --muted:   #8a7378;
+  --petal:   #f5b0c0;   /* ranunculus pink */
+  --petal-2: #ffd3b5;   /* peach */
+  --leaf:    #8fb996;   /* sage */
+  --card:    #ffffff;
+  --line:    #f0dfe3;
+  --radius:  14px;
+}
+
+body, html {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Pathway Extreme";
+    font-weight: 400;
+}
+
+h1, h2 { 
+    color: tan;
+    font-weight: normal;
+}
