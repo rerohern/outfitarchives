@@ -225,11 +225,8 @@ def backstage():
 @app.route('/closet-pieces', methods=["GET"])
 def closet_pieces():
     pieces = ClosetPiece.query.all()
-
-    if current_user.is_authenticated:
-        return render_template("closet-pieces-admin.html", closet=pieces,  body_class="closet-landing")
-    else:
-        return render_template("closet-pieces-public.html", closet=pieces,  body_class="closet-landing")
+    
+    return render_template("closet-pieces.html", closet=pieces,  body_class="closet-landing", current_user = current_user)
 
 @app.route('/closet-pieces/<string:code>', methods=["GET"])
 def view_closet_piece(code):
@@ -253,23 +250,15 @@ def view_closet_piece(code):
     back_media = get_media("piece", "back")
     texture = get_media("texture")
 
-    if current_user.is_authenticated: 
-        return render_template(
-            "view-piece-admin.html",
-            piece=piece,
-            front_media=front_media,
-            back_media=back_media
+    return render_template(
+        "view-piece.html",
+        piece=piece,
+        front_media=front_media,
+        back_media=back_media, 
+        current_user = current_user
     )
 
-    else:
-        return render_template(
-            "view-piece-public.html",
-            piece=piece,
-            front_media=front_media,
-            back_media=back_media
-        )
-
-@app.route('/edit-closet-piece/<string:code>', methods=["GET", "POST"])
+@app.route('/closet-pieces/<string:code>/edit', methods=["GET", "POST"])
 def edit_closet_piece(code):
     if not current_user.is_authenticated:
         return render_template("unauthorized-public.html")

@@ -23,6 +23,14 @@
 </div>
 <div class="page-container">
     <h1>closet pieces</h1>
+    {% if current_user.is_authenticated %}
+    <div class="closet-piece-top-buttons">
+        <a class="edit-button" id="closet-page-add-piece-button" href="{{ url_for('index') }}">add new piece</a>
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    {% endif %}
 
     <div class = "closet-piece-list-container">
         {% for piece in closet %}
@@ -61,9 +69,11 @@
                         {% endif %}
                     {% endif %}
                     <a class="edit-button" href="{{ url_for('view_closet_piece', code = piece.code) }}">view</a>
+                    {% if current_user.is_authenticated %}
+                    <a class="edit-button" href="{{ url_for('edit_closet_piece', code = piece.code) }}">edit</a>
+                    {% endif %}
                 </div>
             </div>
-
         {% endfor %}
 
     </div>

@@ -1,5 +1,16 @@
 /* global stylings ______________________________________________________________________________ */
 @import url('https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,200;1,200&display=swap');
+:root {
+  --bg:      #fffaf7;   /* warm cream */
+  --ink:     #3b2f33;   /* soft dark brown-plum */
+  --muted:   #8a7378;
+  --petal:   #f5b0c0;   /* ranunculus pink */
+  --petal-2: #ffd3b5;   /* peach */
+  --leaf:    #8fb996;   /* sage */
+  --card:    #ffffff;
+  --line:    #f0dfe3;
+  --radius:  14px;
+}
 
 body, html {
     height: 100%;
@@ -36,6 +47,15 @@ a:active {
     transform: scale(0.95)
 }
 
+.pill {
+    display: inline-block; 
+    font-size: 0.75rem; 
+    padding: 0.1rem 0.6rem; 
+    margin-right: 0.35rem;
+    border-radius: 999px; 
+    background: var(--petal-2); 
+    color: var(--ink);
+}
 
 /* nav styling ______________________________________________________________________________ */
 /* add nav styling here at some point, like hover links and on click and once clicked */
