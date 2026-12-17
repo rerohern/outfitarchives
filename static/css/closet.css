@@ -32,7 +32,7 @@ body.closet-landing .content-container > .page-container {
 
 .closet-sidebar{
     height: 100%;
-    background-color: tan;
+    background-color: var(--color-accent-soft);
     transition: width 0.3s ease;
 }
 
@@ -42,7 +42,7 @@ body.closet-landing .content-container > .page-container {
 
 .closet-sidebar.expanded{
     width: 280px;
-    border: tan 2px dashed;
+    border: var(--color-accent-soft) 2px dashed;
 }
 
 .closet-sidebar-content{
@@ -87,7 +87,7 @@ body.closet-landing .content-container > .page-container {
   .dot {
     width: 8px;
     height: 8px;
-    background: #fff;
+    background: var(--color-heading);
     border-radius: 50%;
     animation: float 3s ease-in-out infinite;
     opacity: 1;                 /* visible by default */
@@ -153,7 +153,7 @@ body.closet-landing .content-container > .page-container {
     height: clamp(320px, 40vw, 450px);
     border-radius: 10px;
     padding: 5%;
-    border: tan 2px solid; 
+    /* border: tan 2px solid;  */
 }
 
 .cpl-image {
@@ -163,7 +163,7 @@ body.closet-landing .content-container > .page-container {
     width: 90%;
     height: 100%;
     overflow: hidden;
-    background-color:lightgrey;
+    /* background-color:lightgrey; */
     margin: 5%;
     border-radius: 10px;
 }

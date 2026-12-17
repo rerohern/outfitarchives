@@ -33,17 +33,17 @@
 .nav a, .nav a:visited, .footer a, .footer a:visited {
     display: inline-block;
     text-decoration: none;
-    color: tan;
+    color: var(--color-link);
     /* transition: transform 0.1s, color 0.1s; */
 }
 
 .nav a:hover, .footer a:hover {
-    color: peru;
+    color: var(--color-link-hover);
     transform: scale(1.1); 
 }
 
 .nav a:active, .footer a:active {
-    color: peru;
+    color: var(--color-link-hover);
     transform: scale(0.95);
 }
 

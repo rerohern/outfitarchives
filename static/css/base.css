@@ -1,15 +1,56 @@
 /* global stylings ______________________________________________________________________________ */
 @import url('https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,200;1,200&display=swap');
 :root {
-  --bg:      #fffaf7;   /* warm cream */
-  --ink:     #3b2f33;   /* soft dark brown-plum */
-  --muted:   #8a7378;
-  --petal:   #f5b0c0;   /* ranunculus pink */
-  --petal-2: #ffd3b5;   /* peach */
-  --leaf:    #8fb996;   /* sage */
-  --card:    #ffffff;
-  --line:    #f0dfe3;
-  --radius:  14px;
+  /* S U R F A C E S */
+  --color-background: #efe3d9;
+  --color-surface-alt: #8C9F7B;
+  /*
+  --color-surface: card background color;
+  */
+
+  /* T E X T */
+  --color-text: #514337;
+  --color-heading: #B89983;
+  /*
+  --color-text-muted: for tool tips/hints;
+  --color-text-subtle: for captions and timestamps;
+  */
+
+  /* B R A N D / A C C E N T */
+  --color-accent: #DF6384 ;
+  --color-accent-soft: #8C9F7B;
+  /*
+  --color-accent-contrast: ; text/icons on accent 
+
+
+  B O R D E R S 
+  --color-border: ;
+
+  /* L I N K S */
+  --color-link: #8C9F7B;
+  --color-link-hover: #DF6384;
+  --color-link-visited: #667558; 
+  
+
+  /* I N T E R A C T I O N S */
+  --color-interactive: #8C9F7B;
+  --color-interactive-hover: #DF6384;
+  --color-interactive-active: #c4224d;
+  --color-focus: #8b5116f7;
+  --color-selected: #667558 ;
+
+  /* F E E D B A C K
+  --color-success: ;
+  --color-error: ;
+
+  /* F O R M */
+  --input-placeholder: #b39173;
+  --input-text: #514337;
+  /*
+  --input-background: ;
+  --input-border: ;
+
+  */
 }
 
 body, html {
@@ -19,10 +60,11 @@ body, html {
     padding: 0;
     font-family: "Pathway Extreme";
     font-weight: 400;
+    color: var(--color-text);
 }
 
 h1, h2 { 
-    color: tan;
+    color: var(--color-heading);
     font-weight: normal;
 }
 
@@ -34,12 +76,16 @@ h1, h2 {
 
 /* links ____________________________________________ */
 
-a, a:visited {
-  color: peru;
+a {
+  color: var(--color-link)
+}
+
+a:visited {
+  color: var(--color-link-visited)
 }
 
 a:hover {
-  color: tan;
+  color:  var(--color-link-hover);
   transform: scale(1.1);
 }
 
