@@ -1,0 +1,173 @@
+.hidden {
+    display: none;
+}
+
+/* reusable components throughout the site ___________________ */
+.pill {
+    display: inline-block; 
+    font-size: 0.75rem; 
+    padding: 0.1rem 0.6rem; 
+    margin-right: 0.35rem;
+    border-radius: 999px; 
+    background: var(--petal-2); 
+    color: var(--ink);
+}
+
+/* nav styling ______________________________________________________________________________ */
+/* add nav styling here at some point, like hover links and on click and once clicked */
+.nav {
+    align-content: center;
+    width: 100vw;
+    height: 5%;
+    background-color: transparent;
+    display: grid;
+    grid-template-columns: 30% 40% 30%;
+}
+
+.nav-center {
+    justify-self: center;
+    display: flex;
+    gap: 30px;
+}
+
+.nav a, .nav a:visited, .footer a, .footer a:visited {
+    display: inline-block;
+    text-decoration: none;
+    color: tan;
+    /* transition: transform 0.1s, color 0.1s; */
+}
+
+.nav a:hover, .footer a:hover {
+    color: peru;
+    transform: scale(1.1); 
+}
+
+.nav a:active, .footer a:active {
+    color: peru;
+    transform: scale(0.95);
+}
+
+.footer {
+    width: 100%;
+    justify-self: center;
+    text-align: center;
+}
+
+/* button styling ______________________________________________________________________________ */
+.button, .form-submit-button input[type="submit"] {
+    all: unset;
+    appearance: none;
+    color: white;
+    -webkit-appearance: none;
+    border: 1px solid blanchedalmond;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2%;
+    text-decoration: none;
+    background-color: transparent;
+    cursor: pointer;
+    transition: transform 0.15s, background-color 0.15s;
+    box-sizing: border-box;
+}
+
+.button:hover, .form-submit-button input[type="submit"]:hover {
+    background-color: blanchedalmond;
+    color: black;
+    transform: scale(1.1);
+}
+
+.button:active, .form-submit-button input[type="submit"]:active {
+    transform: scale(0.95);
+}
+
+/* F O R M S and I N P U T S _____________________________________________ */
+/* adding a piece ______________________________________________________________________________ */
+
+.add-piece-form{
+    width: 80wh;
+    height: 70vh;
+    display: grid;
+    grid-template-columns: 33% 33% 33%;
+    grid-template-rows: 80% 20%;
+    background-color: tan;
+    border-radius: 65px;
+    padding: 10px;
+}
+
+.add-piece-form h3, h4{
+    color: white;
+}
+
+.form-section{
+    margin: 10px;
+} 
+
+/* applies to edit piece form too _______________ */
+.add-piece-label {
+    color: white;
+    text-align: center;
+}
+
+.add-piece-input {
+    color: tan;
+    justify-self: center;
+    border-radius: 65px;
+    border: 1px solid white;
+    padding: 10px;
+    margin: 10px;
+}
+
+.add-piece-input-radio{
+    border: none;
+    color: white;
+    list-style-type: none;
+    display: flex;
+    justify-self: left;
+}
+
+/* removes radio button default styling */
+.add-piece-input-radio input[type="radio"], .add-piece-input-checkbox {
+    accent-color: peru;
+    outline: none;
+}
+
+.add-piece-input:focus {
+    outline: none;            /* removes default blue */
+    border: 1px solid tan;  /* new border color on focus */
+    box-shadow: 0 0 5px white;
+}
+
+.add-piece-input::placeholder {
+    color: tan;
+}
+
+
+.edit-button{
+    color: tan;
+    all: unset;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid blanchedalmond;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2%;
+    text-decoration: none;
+    background-color: transparent;
+    cursor: pointer;
+    transition: transform 0.15s, background-color 0.15s;
+    box-sizing: border-box;
+}
+
+.edit-button:hover {
+    background-color: blanchedalmond;
+    color: black;
+    transform: scale(1.1);
+}
+
+.edit-button:active {
+    transform: scale(0.95);
+}

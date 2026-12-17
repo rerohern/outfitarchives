@@ -1,3 +1,6 @@
-@import url(styles.css);
 @import url(base.css);
-@import url(components.css)
+@import url(components.css);
+@import url(closet.css);
+@import url(closet-piece.css);
+@import url(outfits.css);
+@import url(user-setup-login.css)

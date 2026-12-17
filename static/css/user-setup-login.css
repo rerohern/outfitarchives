@@ -1,0 +1,50 @@
+.login-container{
+    background-color: tan;
+    width: 90vw;
+    height: 90vh;
+    border-radius: 60px;
+    justify-self: center;
+}
+
+.login-container h1{
+    color: white;
+    justify-self: center;
+    padding: 20% 0% 0% 0%;
+}
+
+.login-form{
+    justify-self: center;
+    align-self: center;
+    justify-content: center;
+}
+
+.login-form-table{
+    width: 100%;
+    display: grid;
+    grid-template-columns: 100%;
+}
+
+.login-form-row td{
+    width: 100%;
+    text-align: center;
+}
+
+.login-label{
+    color: tan;
+    justify-self: center;
+    border-radius: 65px;
+    border: none;
+    padding: 10px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.login-label:focus{
+    outline: none;            /* removes default blue */
+    border: 1px solid tan;  /* new border color on focus */
+    box-shadow: 0 0 5px white
+}
+
+.login-label::placeholder {
+    color: tan;
+}

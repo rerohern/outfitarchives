@@ -25,3 +25,24 @@ h1, h2 {
     color: tan;
     font-weight: normal;
 }
+
+.content-container{
+  width: 98vw;
+  height: 90vh;
+  margin: 1%;
+}
+
+/* links ____________________________________________ */
+
+a, a:visited {
+  color: peru;
+}
+
+a:hover {
+  color: tan;
+  transform: scale(1.1);
+}
+
+a:active {
+  transform: scale(0.95)
+}
